@@ -1,0 +1,2 @@
+# Stories the factory must refuse: login, payments, personal data, deletion.
+# One story key per line, as written in sprint-status.yaml, for example 2-3-take-card-payments
