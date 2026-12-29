@@ -1,0 +1,98 @@
+name: Build next story
+
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: Story key from sprint-status.yaml. Leave empty for the next one.
+        required: false
+
+permissions: {}
+
+concurrency: factory
+
+jobs:
+  # Writes and runs generated code, so it gets the model key but cannot write to GitHub.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      story: ${{ steps.build.outputs.story }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install the factory's tools
+        run: |
+          command -v tmux || { sudo apt-get update -q && sudo apt-get install -yq tmux; }
+          npm install -g opencode-ai@1.19.6
+          pipx install uv==0.11.32   # BMAD's skills call it
+          # v0.13.2
+          pipx install "bmad-loop[tui,opencode] @ git+https://github.com/bmad-code-org/bmad-loop.git@4a5c45390ff46c0fc28d316004ffe0ed7c8eea60"
+          git config --global user.name "software factory"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Install the product's packages
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+      - name: Build one story
+        id: build
+        env:
+          STORY: ${{ inputs.story }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        shell: bash
+        run: |
+          [ -n "$DEEPSEEK_API_KEY" ] || { echo "::error::Add the DEEPSEEK_API_KEY secret first."; exit 1; }
+          factory/build.sh ${STORY:+"$STORY"} 2>&1 | tee "$RUNNER_TEMP/build.log"
+          branch=$(git branch --show-current)
+          echo "story=${branch#factory/}" >> "$GITHUB_OUTPUT"
+      - name: Run the tests once more, without the model key
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          npm test 2>&1 | tee "$RUNNER_TEMP/out/tests.log"
+          git bundle create "$RUNNER_TEMP/out/story.bundle" "$GITHUB_SHA..HEAD"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: story
+          path: ${{ runner.temp }}/out
+      - name: Say why it stopped
+        if: failure()
+        run: |
+          { echo "### No pull request was opened"; tail -n 30 "$RUNNER_TEMP/build.log" | sed 's/^/    /'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs
+          path: |
+            ${{ runner.temp }}/build.log
+            .bmad-loop/runs
+          include-hidden-files: true
+          retention-days: 14
+
+  # Can write to GitHub, so it only reads the generated code and never runs it.
+  pull-request:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: story
+          path: ${{ runner.temp }}/out
+      - name: Check the rules again and open the pull request
+        env:
+          STORY: ${{ needs.build.outputs.story }}
+          BASE_BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: factory/open-pr.sh "$RUNNER_TEMP/out"
