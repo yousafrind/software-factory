@@ -3,6 +3,18 @@
 You plan and approve. DeepSeek writes the code. Nothing here runs on Claude; `.claude/skills` is
 only the folder name BMAD Loop reads.
 
+```mermaid
+flowchart LR
+  A[Plan on your PC<br>BMAD] --> B[Press Run<br>GitHub]
+  B --> C[Build and test<br>OpenCode + DeepSeek]
+  C --> D[Separate review]
+  D --> E[Rules check]
+  E --> F[Pull request]
+  F --> G[You decide]
+```
+
+**Status:** dry runs pass on a local machine with a scripted stand-in model. No real story has been built yet.
+
 ## Set up once
 1. In **Settings, Secrets and variables, Actions**, add `DEEPSEEK_API_KEY`. Use a separate key with a
    small balance, because generated code can read it while a story is being built.
@@ -22,6 +34,9 @@ build those on your PC with the `bmad-build` skill, which asks you to approve th
 
 DeepSeek charges double on weekdays at 01:00–04:00 and 06:00–10:00 UTC.
 
+This repository is public, so everyone can see plans, code and run logs. Keep client work and private
+details in a private copy. Only people with write access can press Run.
+
 ## If no pull request appears
 The run's summary page says why. Full logs are attached to the run for 14 days.
 
@@ -31,9 +46,11 @@ The run's summary page says why. Full logs are attached to the run for 14 days.
 | `.github/workflows/build.yml` | The Run button |
 | `factory/build.sh` | Builds one story |
 | `factory/check.py` | Stops deleted tests, a changed test command, missing tests and edits to the factory |
+| `factory/scan.sh` | Blocks uploads that contain the model key |
 | `factory/open-pr.sh` | Repeats the check, then opens the pull request |
 | `factory/policy.toml` | BMAD Loop settings: OpenCode and DeepSeek for every stage |
 
 Everything else is [BMAD](https://github.com/bmad-code-org/BMAD-METHOD) 6.12.4 and
-[BMAD Loop](https://github.com/bmad-code-org/bmad-loop) 0.13.2, as installed. OpenCode stays on 1.x because
+[BMAD Loop](https://github.com/bmad-code-org/bmad-loop) 0.13.2, as installed, under the license in
+`LICENSE-BMAD`. OpenCode stays on 1.x because
 that BMAD Loop release does not support 2.x.
