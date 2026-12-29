@@ -1,0 +1,24 @@
+# BMAD Loop settings, copied to .bmad-loop/policy.toml by factory/build.sh.
+[gates]
+mode = "none"
+retrospective = "never"
+
+[adapter]
+name = "opencode-http"
+model = "deepseek/deepseek-flash"
+
+[review]
+trigger = "always"
+
+[verify]
+commands = ["python3 factory/check.py", "npm test"]
+
+[limits]
+max_dev_attempts = 2
+max_review_cycles = 2
+
+[scm]
+rollback_on_failure = true
+
+[notify]
+desktop = false
