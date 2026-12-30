@@ -34,7 +34,7 @@ jobs:
       - env:
           STORY: ${{ matrix.story }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-        run: trial/dsh.sh "$STORY" "$RUNNER_TEMP/out"
+        run: factory/key.sh && trial/dsh.sh "$STORY" "$RUNNER_TEMP/out"
       - name: Stop if the model key would be published
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}

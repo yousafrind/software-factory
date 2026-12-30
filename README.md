@@ -44,6 +44,7 @@ The run's summary page says why. Full logs are attached to the run for 14 days.
 | File | Job |
 |---|---|
 | `.github/workflows/build.yml` | The Run button |
+| `factory/key.sh` | Checks that the DeepSeek key works and has credit |
 | `factory/build.sh` | Builds one story |
 | `factory/check.py` | Stops deleted tests, a changed test command, missing tests and edits to the factory |
 | `factory/scan.sh` | Blocks uploads that contain the model key |
