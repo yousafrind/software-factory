@@ -7,12 +7,15 @@ on:
       stories:
         description: JSON list of story keys
         required: true
+      agent:
+        type: choice
+        options: [dsh, opencode]
 
 permissions:
   contents: read
 
 jobs:
-  dsh:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     strategy:
@@ -27,21 +30,29 @@ jobs:
         with:
           node-version: 24
       - run: |
-          npm install -g @deepseek-ai/dsh@0.4.0-rc.2
+          npm install -g @deepseek-ai/dsh@0.4.0-rc.2 opencode-ai@1.19.6
+          command -v tmux || { sudo apt-get update -q && sudo apt-get install -yq tmux; }
+          pipx install "bmad-loop[tui,opencode] @ git+https://github.com/bmad-code-org/bmad-loop.git@4a5c45390ff46c0fc28d316004ffe0ed7c8eea60"
           pipx install uv==0.11.32
           git config --global user.name trial
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - env:
+          AGENT: ${{ inputs.agent }}
           STORY: ${{ matrix.story }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-        run: factory/key.sh && trial/dsh.sh "$STORY" "$RUNNER_TEMP/out"
+        run: |
+          factory/key.sh
+          case $AGENT in
+            opencode) mkdir "$RUNNER_TEMP/out"; factory/build.sh "$STORY"; echo "=== PATCH"; git diff --binary "$GITHUB_SHA" HEAD; echo "=== END PATCH" ;;
+            *) trial/dsh.sh "$STORY" "$RUNNER_TEMP/out" ;;
+          esac
       - name: Stop if the model key would be published
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: factory/scan.sh "$GITHUB_SHA" "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dsh-${{ matrix.story }}
+          name: ${{ inputs.agent }}-${{ matrix.story }}
           path: ${{ runner.temp }}/out
           include-hidden-files: true
           retention-days: 14
