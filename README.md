@@ -27,7 +27,9 @@ flowchart LR
    `bmad-create-epics-and-stories`, `bmad-sprint-planning`. If you are unsure what comes next, ask `bmad-help`.
 2. **Approve.** Check `factory/critical.txt`, then merge the plan into `main`.
 3. **Build.** On GitHub, open **Actions, Build next story, Run workflow**.
-4. **Decide.** Read the pull request. Merge it, or close it and delete its branch to try again.
+4. **Decide.** Read the pull request. Merge it, or comment `/fix` and what you want changed, for example
+   `/fix reject prices above 1,000,000`. The change arrives on the same pull request. Only the repository's
+   owner can use `/fix`. To start over, close the pull request and delete its branch.
 
 Merge one pull request before you build the next story. Stories in `factory/critical.txt` are refused:
 build those on your PC with the `bmad-build` skill, which asks you to approve the approach.
@@ -49,7 +51,8 @@ The run's summary page says why. Full logs are attached to the run for 14 days.
 | `factory/check.py` | Stops deleted tests, a changed test command, missing tests and edits to the factory |
 | `factory/scan.sh` | Blocks uploads that contain the model key |
 | `factory/cost.py` | Prints what a build cost |
-| `factory/open-pr.sh` | Repeats the check, then opens the pull request |
+| `.github/workflows/fix.yml`, `factory/fix.sh` | Make the change asked for in a `/fix` comment |
+| `factory/open-pr.sh` | Repeats the check, then opens or updates the pull request |
 | `factory/policy.toml` | BMAD Loop settings: OpenCode and DeepSeek for every stage |
 
 Everything else is [BMAD](https://github.com/bmad-code-org/BMAD-METHOD) 6.12.4 and
