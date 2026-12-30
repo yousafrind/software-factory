@@ -8,9 +8,11 @@ agent() {
   n=$((n+1)); local t=$SECONDS
   timeout 45m dsh --profile headless --patch trial/no-log-upload.yml --json --permission-mode danger-full-access "$1" \
     > "$out/session-$n.jsonl" 2> "$out/session-$n.err"
-  echo "session $n: exit $?, $((SECONDS-t)) seconds" | tee -a "$out/result.txt"
+  local rc=$?
+  echo "session $n: exit $rc, $((SECONDS-t)) seconds" | tee -a "$out/result.txt"
+  [ $rc = 0 ] || { tail -c 3000 "$out/session-$n.err"; tail -n 3 "$out/session-$n.jsonl" | cut -c1-1500; }
 }
-verify() { { python3 factory/check.py && npm test; } > "$out/verify.log" 2>&1; }
+verify() { { [ -n "$(git status --porcelain)$(git rev-list "$base..HEAD")" ] && python3 factory/check.py && npm test; } > "$out/verify.log" 2>&1; }
 
 agent "Use the bmad-build-auto skill now: $story"
 if ! verify; then
@@ -24,3 +26,6 @@ git add -A; git commit -qm "trial: $story with DSH" || true
 git diff --binary "$base" HEAD > "$out/story.patch"
 rm -rf "$out/dsh-home/profiles"
 cat "$out/result.txt"
+echo "=== PATCH"; cat "$out/story.patch"; echo "=== END PATCH"
+echo "=== USAGE"; grep -rhoE '"usage":\{[^{}]*(\{[^{}]*\}[^{}]*)*\}' "$out/dsh-home" | head -400; echo "=== END USAGE"
+find "$out/dsh-home" -type f | head -30
