@@ -50,7 +50,6 @@ The run's summary page says why. Full logs are attached to the run for 14 days.
 | `factory/build.sh` | Builds one story |
 | `factory/check.py` | Stops deleted tests, a changed test command, missing tests and edits to the factory |
 | `factory/scan.sh` | Blocks uploads that contain the model key |
-| `factory/cost.py` | Prints what a build cost |
 | `.github/workflows/fix.yml`, `factory/fix.sh` | Make the change asked for in a `/fix` comment |
 | `factory/open-pr.sh` | Repeats the check, then opens or updates the pull request |
 | `factory/policy.toml` | BMAD Loop settings: OpenCode and DeepSeek for every stage |

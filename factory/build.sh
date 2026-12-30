@@ -24,7 +24,7 @@ fi
 
 git switch -c "factory/$story"
 bmad-loop run --story "$story" --max-stories 1
-python3 factory/cost.py || true
+opencode stats < /dev/null | sed -n "/COST/,/Cache Write/p" || true
 # `run` exits 0 even when a story is deferred, so look at the board.
 grep -Eq "^ *$story: *done *$" _bmad-output/implementation-artifacts/sprint-status.yaml \
   || { bmad-loop status || true; echo "$story was not finished."; exit 1; }
