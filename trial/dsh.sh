@@ -27,5 +27,9 @@ git diff --binary "$base" HEAD > "$out/story.patch"
 rm -rf "$out/dsh-home/profiles"
 cat "$out/result.txt"
 echo "=== PATCH"; cat "$out/story.patch"; echo "=== END PATCH"
-echo "=== USAGE"; grep -rhoE '"usage":\{[^{}]*(\{[^{}]*\}[^{}]*)*\}' "$out/dsh-home" | head -400; echo "=== END USAGE"
-find "$out/dsh-home" -type f | head -30
+echo "=== USAGE"
+for f in "$out"/dsh-home/sessions/*/*/session.v4.jsonl.zstd; do
+  zstd -dcq "$f" | jq -c 'select(.. | objects | has("usage")) | {type, model: ([.. | .model? // empty] | first), usage: ([.. | .usage? // empty] | first)}' 2>&1 | cut -c1-400 | sed "s/^/$(basename "$(dirname "$f")" | tail -c 7) /"
+done
+echo "=== END USAGE"
+zstd -dcq "$(ls "$out"/dsh-home/sessions/*/*/session.v4.jsonl.zstd | head -1)" | jq -r .type | sort | uniq -c
