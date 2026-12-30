@@ -1,0 +1,4 @@
+# Stops DSH sending its session log to DeepSeek.
+- id: session-log-deepseek
+  config:
+    enabled: false
