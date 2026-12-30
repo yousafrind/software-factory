@@ -24,8 +24,7 @@ fi
 
 git switch -c "factory/$story"
 bmad-loop run --story "$story" --max-stories 1
-python3 -I -c 'import json,sys; print("Tokens:", json.load(open(sys.argv[1]))["tasks"][sys.argv[2]]["tokens"])' \
-  "$(ls -t .bmad-loop/runs/*/state.json | head -n 1)" "$story" || true
+python3 factory/cost.py || true
 # `run` exits 0 even when a story is deferred, so look at the board.
 grep -Eq "^ *$story: *done *$" _bmad-output/implementation-artifacts/sprint-status.yaml \
   || { bmad-loop status || true; echo "$story was not finished."; exit 1; }
