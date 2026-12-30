@@ -8,6 +8,6 @@ story_location: "_bmad-output/implementation-artifacts"
 development_status:
   epic-1: backlog
   1-1-total-an-invoice: backlog
-  1-2-read-invoice-lines-from-a-csv-file: backlog
+  1-2-read-invoice-lines-from-a-csv-file: done
   1-3-show-how-late-unpaid-invoices-are: backlog
   epic-1-retrospective: optional
