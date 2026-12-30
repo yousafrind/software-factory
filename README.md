@@ -13,7 +13,9 @@ flowchart LR
   F --> G[You decide]
 ```
 
-**Status:** dry runs pass on a local machine with a scripted stand-in model. No real story has been built yet.
+**Status:** on 30 December 2026 it built the three sample stories in `_bmad-output/planning-artifacts/epics.md`
+with OpenCode and DeepSeek Flash. All seven builds passed hidden tests, took 8 to 14 minutes and needed no retry.
+A fully measured build cost $0.13. DeepSeek's own agent, DSH, passed five of six at about $0.14 a story.
 
 ## Set up once
 1. In **Settings, Secrets and variables, Actions**, add `DEEPSEEK_API_KEY`. Use a separate key with a
