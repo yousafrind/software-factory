@@ -14,7 +14,7 @@ flowchart LR
 ```
 
 **Status:** on 30 December 2026 it built the three sample stories in `_bmad-output/planning-artifacts/epics.md`
-with OpenCode and DeepSeek Flash. All seven builds passed hidden tests, took 8 to 14 minutes and needed no retry.
+with OpenCode and DeepSeek Flash. All seven builds passed hidden tests and took 8 to 14 minutes.
 A fully measured build cost $0.13. DeepSeek's own agent, DSH, passed five of six at about $0.14 a story.
 
 ## Set up once
